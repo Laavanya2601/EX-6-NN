@@ -22,85 +22,67 @@ Step 11:Plot the error convergence during training using plt.plot() and plt.show
 ```
 import numpy as np
 import pandas as pd
-from sklearn.neural_network import MLPClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score
 import matplotlib.pyplot as plt
-
-# Load the dataset (assuming it's stored in a file)
-data = pd.read_csv("/content/heart.csv")
-
-# Separate features and labels
-X = data.iloc[:, :-1].values  # Features
-y = data.iloc[:, -1].values  # Labels
-# Split the dataset into training and testing sets
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-
-# Normalize the feature data
-scaler = StandardScaler()
-X_train = scaler.fit_transform(X_train)
-X_test = scaler.transform(X_test)
-
-# Create and train the MLP model
-mlp = MLPClassifier(hidden_layer_sizes=(100, 100), max_iter=1000, random_state=42)
-training_loss = mlp.fit(X_train, y_train).loss_curve_
-
-# Make predictions on the testing set
-y_pred = mlp.predict(X_test)
-
-# Evaluate the model
-accuracy = accuracy_score(y_test, y_pred)
-print("Accuracy:", accuracy)
-
-# Plot the error convergence
-plt.plot(training_loss)
-plt.title("MLP Training Loss Convergence")
-plt.xlabel("Iteration")
-plt.ylabel("Training Loss")
-plt.show()
-import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.neural_network import MLPClassifier
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 
-# Load the Heart Disease dataset
-heart_data = pd.read_csv("/content/heart.csv")
+dataset = pd.read_csv("full_dataset.csv")
 
-# Assuming the dataset has columns for features (X) and target (y)
-X = heart_data.drop('target', axis=1)  # Update 'target_column_name' with the actual name of the target column
-y = heart_data['target']
+features = dataset.iloc[:, :-1].values
+target = dataset.iloc[:, -1].values
 
-# Split the data into training and testing sets
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-# Scale the features using StandardScaler
-scaler = StandardScaler()
-X_train_scaled = scaler.fit_transform(X_train)
-X_test_scaled = scaler.transform(X_test)
+features[:, 18:] = np.log1p(np.maximum(features[:, 18:], 0))
 
-# Train the MLPClassifier model
-mlp_classifier = MLPClassifier(hidden_layer_sizes=(64,), max_iter=1000,
-                               random_state=42)
-mlp_classifier.fit(X_train_scaled, y_train)
+x_train, x_test, y_train, y_test = train_test_split(
+    features,
+    target,
+    test_size=0.20,
+    random_state=42
+)
 
-# Make predictions and evaluate the model
-y_pred = mlp_classifier.predict(X_test_scaled)
-accuracy = accuracy_score(y_test, y_pred)
-conf_matrix = confusion_matrix(y_test, y_pred)
-classification_rep = classification_report(y_test, y_pred)
-print(f"Accuracy: {accuracy}")
+standard_scaler = StandardScaler()
+x_train = standard_scaler.fit_transform(x_train)
+x_test = standard_scaler.transform(x_test)
+
+model = MLPClassifier(
+    hidden_layer_sizes=(32, 16),
+    alpha=1,
+    max_iter=1000,
+    random_state=42
+)
+
+model.fit(x_train, y_train)
+
+loss_values = model.loss_curve_
+
+predicted_output = model.predict(x_test)
+
+acc = accuracy_score(y_test, predicted_output)
+print(f"Accuracy: {acc*100:.2f} %")
+
+plt.figure(figsize=(8, 5))
+plt.plot(loss_values)
+plt.title("MLP Training Loss Convergence")
+plt.xlabel("Iteration")
+plt.ylabel("Training Loss")
+plt.show()
+
+cm = confusion_matrix(y_test, predicted_output)
+cr = classification_report(y_test, predicted_output)
+
 print("\nConfusion Matrix:")
-print(conf_matrix)
-print("\nClassification Report:")
-print(classification_rep)
+print(cm)
 
+print("\nClassification Report:")
+print(cr)
 ```
 
 <H3>Output:</H3>
 
-<img width="932" height="1008" alt="image" src="https://github.com/user-attachments/assets/07616dd2-9182-4149-9b43-f5a4e67b2a80" />
 
+<img width="792" height="712" alt="image" src="https://github.com/user-attachments/assets/c81d692f-0882-46e2-bfb6-d10845de4c28" />
 
 
 <H3>Results:</H3>
